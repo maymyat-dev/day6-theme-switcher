@@ -1,19 +1,24 @@
 import { useEffect, useState, type ReactNode } from 'react'
-import { ThemeContext } from '../context/ThemeContext'
+import { ThemeContext } from '../context/ThemeContext';
 
-function ThemeProvider({ children }: { children: ReactNode }) {
-  const [theme, setTheme] = useState('light')
+function ThemeProvider({children}: {children: ReactNode}) {
+  const [theme, setTheme] = useState(() => {
+    return localStorage.getItem('theme') || "light";
+  });
 
   const toggleTheme = () => {
-    setTheme(prev => (prev === 'light' ? 'dark' : 'light'))
+    setTheme((prev)=> (prev=== 'light' ? "dark" : "light"))
   }
-useEffect(() => {
-    const root = window.document.documentElement; 
-    root.classList.remove('light', 'dark');
+
+  useEffect(() => {
+    const root = window.document.documentElement;
+    root.classList.remove("light", "dark")
     root.classList.add(theme);
-  }, [theme]);
+
+    localStorage.setItem("theme", theme)
+  },[theme])
   return (
-    <ThemeContext.Provider value={{ theme, toggleTheme }}>
+    <ThemeContext.Provider value={{theme, toggleTheme}}>
       {children}
     </ThemeContext.Provider>
   )
